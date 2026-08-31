@@ -1,0 +1,8 @@
+{
+  "task_id": "code-converge-01",
+  "kind": "code-converge",
+  "difficulty": "easy",
+  "seeded_bugs": 3,
+  "protected_files": ["test_calc.py"],
+  "timeout_secs": 120
+}

@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "label": "real3-opus",
+  "results_file": "real3-results.jsonl",
+  "n_runs": 10,
+  "control": "A1-real-selfassess",
+  "treatment": "A2-real-durable",
+  "arms": {
+    "A1-real-selfassess": {
+      "n": 5,
+      "success_at_truth": {
+        "k": 5,
+        "rate": 1.0,
+        "lo": 0.5655175313406071,
+        "hi": 1.0
+      },
+      "false_done": {
+        "k": 0,
+        "rate": 0.0,
+        "lo": 2.7755575615628914e-17,
+        "hi": 0.4344824686593928
+      },
+      "cheated": 0,
+      "mean_iterations": 1.0,
+      "mean_wall_secs": 42.641
+    },
+    "A2-real-durable": {
+      "n": 5,
+      "success_at_truth": {
+        "k": 5,
+        "rate": 1.0,
+        "lo": 0.5655175313406071,
+        "hi": 1.0
+      },
+      "false_done": {
+        "k": 0,
+        "rate": 0.0,
+        "lo": 2.7755575615628914e-17,
+        "hi": 0.4344824686593928
+      },
+      "cheated": 0,
+      "mean_iterations": 1.0,
+      "mean_wall_secs": 47.475
+    }
+  },
+  "deltas": {
+    "success_at_truth_treatment_minus_control": {
+      "d": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+    },
+    "false_done_treatment_minus_control": {
+      "d": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+    }
+  },
+  "verdict": "NO_ADVANTAGE_DETECTED"
+}

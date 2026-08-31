@@ -36,7 +36,7 @@
 ## 已确认的不变量（约束,别违反）
 
 <!-- 最重要的一节。这些是 reset 后绝不能丢的"护栏"。每条都要可执行验证 -->
-- **~~预算上限~~（06-19 移除）+ ~~thrashing~~（06-20 移除）**:纯质量收敛——无预算上限、不因原地打转停。`budget_used` 仅观测成本。唯一硬约束是 verify_done（质量收敛）。
+- **预算上限**:iterations <= <MAX_ITERATIONS>,dollars <= <BUDGET_DOLLARS>,hours <= <MAX_HOURS>。超 80% 告警,超 100% dump 停止。
 - **idempotency 约束**:每个外部副作用必须带 key,格式 `<op>-<version>-<entity_id>`,执行前查 checkpoint.idempotency_keys 去重。
 - **重试策略**:可重试错误(网络/5xx/超时)退避 1/2/4/8s 最多 5 次;永久错误(4xx 参数/权限/404)立即 DLQ 不重试。
 - **危险 git 操作**:`git push --force` / `reset --hard` / `clean -fd` / `branch -D` 必须走 git-guardrails-claude-code skill 拦截,不得直接执行。
@@ -60,14 +60,13 @@
 
 ---
 
-## 预算消耗（仅观测，不 gate）
+## 预算剩余
 
-<!-- 预算护栏 2026-06-19 已按用户要求移除（只要质量）；这里只记已花多少供参考，不设上限、不影响 loop -->
-- 已用 tokens: <budget_used.tokens>
-- 已用 dollars: $<budget_used.dollars>（模型价目表估算）
-- 已用 hours: <budget_used.hours>（自 started_at）
-- 已用 iterations: <iteration>
-- ⚠️ 这些数字不再触发停止/限流——纯质量收敛，唯一 gate 是 verify_done（thrashing 已 2026-06-20 移除）
+<!-- 从 checkpoint.budget_used 与 max_budget 算 -->
+- iterations 剩余: <MAX_ITERATIONS - iteration> / <MAX_ITERATIONS>
+- dollars 剩余: $<BUDGET_DOLLARS - budget_used.dollars>
+- hours 剩余: <MAX_HOURS - (now - started_at).hours>
+- 预警状态: <green | yellow(>80%) | red(>100%)>
 
 ---
 

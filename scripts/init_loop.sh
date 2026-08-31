@@ -81,13 +81,10 @@ done
 [ -n "$FEATURE" ] || { usage; exit 1; }
 [ -n "$PROJECT_DIR" ] || PROJECT_DIR="."
 
-# validate feature name with a whitelist: [A-Za-z0-9_-], must start alphanumeric.
-# This blocks path traversal (/, ..), spaces, AND sed-replacement metacharacters
-# (& = matched text, \ = escape) that would corrupt the <FEATURE> substitution
-# in write_file() below. A positive whitelist is safer than enumerating bad chars.
-if ! printf '%s' "$FEATURE" | grep -qE '^[A-Za-z0-9][A-Za-z0-9_-]*$'; then
-  die "invalid feature name '$FEATURE' (allowed: letters, digits, - and _ ; must start alphanumeric)"
-fi
+# validate feature name (no path traversal, no slashes/spaces)
+case "$FEATURE" in
+  ""|*/*|*" "*) die "invalid feature name '$FEATURE' (no slashes or spaces allowed)" ;;
+esac
 
 [ -d "$PROJECT_DIR" ] || die "project_dir does not exist: $PROJECT_DIR"
 PROJECT_DIR="$(cd -P "$PROJECT_DIR" >/dev/null 2>&1 && pwd)"
@@ -135,28 +132,46 @@ else
 fi
 
 write_file "$FEATURE_DIR/done.criteria.md" "$ASSETS_DIR/done.criteria.md"
+write_file "$FEATURE_DIR/task.md"         "$ASSETS_DIR/task.md"
 write_file "$FEATURE_DIR/handoff.md"       "$ASSETS_DIR/handoff.md"
 touch_file "$FEATURE_DIR/tasks.jsonl"
 touch_file "$FEATURE_DIR/decisions.log"
 touch_file "$FEATURE_DIR/session.log"
 
+# --- contracts hash seeding (v3): record sha256 of the two contract files -----
+# Computed at init so the loop has a baseline; the agent re-locks (recomputes)
+# when it flips status fresh -> running, after the human has finished editing
+# task.md / done.criteria.md. If checkpoint already carries a locked contract,
+# never clobber it here.
+if command -v python3 >/dev/null 2>&1 && [ -f "$FEATURE_DIR/checkpoint.json" ]; then
+  python3 - "$FEATURE_DIR" <<'PYEOF' 2>/dev/null || true
+import hashlib, json, sys, datetime
+from pathlib import Path
+fd = Path(sys.argv[1])
+cp_path = fd / "checkpoint.json"
+try:
+    cp = json.loads(cp_path.read_text(encoding="utf-8"))
+except Exception:
+    sys.exit(0)
+if cp.get("contracts", {}).get("locked"):
+    sys.exit(0)  # already locked — never touch
+contracts = {
+    "locked": False,
+    "task_md_sha256": hashlib.sha256((fd / "task.md").read_bytes()).hexdigest() if (fd / "task.md").exists() else "",
+    "done_criteria_sha256": hashlib.sha256((fd / "done.criteria.md").read_bytes()).hexdigest() if (fd / "done.criteria.md").exists() else "",
+    "locked_at": "",
+}
+cp["contracts"] = contracts
+tmp = cp_path.with_suffix(".json.tmp")
+tmp.write_text(json.dumps(cp, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+tmp.replace(cp_path)
+PYEOF
+fi
+
 echo "  dirs:             intermediate/ dead_letter/ traces/"
-echo "init_loop: done. Next: edit $FEATURE_DIR/done.criteria.md with task-specific criteria,"
-echo "           then have your loop read $FEATURE_DIR/checkpoint.json each iteration."
-echo ""
-echo "IMPORTANT — bind the hooks to THIS feature (required if >1 loop shares this .scratch/):"
-echo "  The PreToolUse/PostToolUse/Stop hooks auto-discover a single .scratch/<feature>/."
-echo "  When several loops run in parallel, set DURABLE_LOOP_FEATURE so each attaches to one."
-# Detect the parent shell so we print the right env-set syntax. Git Bash on
-# Windows reports a MINGW*/MSYS*/CYGWIN* uname; native Windows Claude Code runs
-# PowerShell, whose syntax is \$env:NAME (printed literally here for the user).
-case "$(uname -s 2>/dev/null)" in
-  MINGW*|MSYS*|CYGWIN*)
-    echo "  PowerShell : \$env:DURABLE_LOOP_FEATURE='$FEATURE'; \$env:DURABLE_LOOP_PROJECT_DIR='$PROJECT_DIR'"
-    ;;
-  *)
-    echo "  bash/zsh   : export DURABLE_LOOP_FEATURE='$FEATURE'; export DURABLE_LOOP_PROJECT_DIR='$PROJECT_DIR'"
-    ;;
-esac
-echo "  (set this in the SAME session/shell that runs the loop; a child-process export"
-echo "   from this script does NOT propagate back to the Claude Code harness.)"
+echo "init_loop: done. Next:"
+echo "  1. Fill in $FEATURE_DIR/task.md (intent / out-of-scope / constraints / planned files)."
+echo "  2. Edit   $FEATURE_DIR/done.criteria.md with task-specific criteria."
+echo "  3. Both are CONTRACT files: once the loop starts (status=running) they are"
+echo "     hash-locked in checkpoint.contracts — edit only via the ADR procedure."
+echo "  4. Have your loop read $FEATURE_DIR/checkpoint.json each iteration."
