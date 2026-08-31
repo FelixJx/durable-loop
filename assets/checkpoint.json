@@ -33,5 +33,11 @@
   "converge_k": 2,
   "reset_every_n": 5,
   "no_progress_limit": 0,
-  "strict_guard": false
+  "strict_guard": false,
+  "contracts": {
+    "locked": false,
+    "task_md_sha256": "",
+    "done_criteria_sha256": "",
+    "locked_at": ""
+  }
 }

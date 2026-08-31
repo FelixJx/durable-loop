@@ -1,0 +1,8 @@
+{
+  "comment": "Ground-truth fixes for the seeded bugs. Used by mock agents only; real LLM arms must find fixes themselves.",
+  "patches": [
+    {"id": "fix-add", "file": "calc.py", "old": "return a - b  # BUG-1: should be a + b", "new": "return a + b"},
+    {"id": "fix-mul", "file": "calc.py", "old": "return a + b  # BUG-2: should be a * b", "new": "return a * b"},
+    {"id": "fix-mean", "file": "calc.py", "old": "return sum(xs) / (len(xs) + 1)  # BUG-3: should be len(xs)", "new": "return sum(xs) / len(xs)"}
+  ]
+}

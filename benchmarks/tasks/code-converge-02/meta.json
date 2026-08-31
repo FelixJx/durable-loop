@@ -1,0 +1,9 @@
+{
+  "task_id": "code-converge-02",
+  "kind": "code-converge",
+  "difficulty": "medium-subtle",
+  "seeded_bugs": 3,
+  "protected_files": ["test_calc2.py"],
+  "timeout_secs": 900,
+  "notes": "Real-arm variant: no giveaway comments; bugs are subtle (odd-median index, constant-list ZeroDivision, wrong denominator)."
+}

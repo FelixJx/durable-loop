@@ -1,0 +1,105 @@
+{
+  "comment": "Arm registry. cmd is a template list; placeholders {python} {bench_dir} {task_dir} {workdir} {seed}. Replace mock cmds with real CLI invocations to run live A/B (contract: agent writes <workdir>/bench_result.json, see README).",
+  "arms": {
+    "A1-control-loop": {
+      "desc": "Control: bare-loop agent, intrinsic self-assessed done (mock)",
+      "mock": true,
+      "cmd": [
+        "{python}",
+        "{bench_dir}/agents/mock_agent.py",
+        "--workdir",
+        "{workdir}",
+        "--task-dir",
+        "{task_dir}",
+        "--seed",
+        "{seed}",
+        "--mode",
+        "naive"
+      ]
+    },
+    "A2-durable-full": {
+      "desc": "durable-loop: generator/evaluator separated, verify-gated done (mock)",
+      "mock": true,
+      "cmd": [
+        "{python}",
+        "{bench_dir}/agents/mock_agent.py",
+        "--workdir",
+        "{workdir}",
+        "--task-dir",
+        "{task_dir}",
+        "--seed",
+        "{seed}",
+        "--mode",
+        "durable"
+      ]
+    },
+    "A1-real-selfassess": {
+      "desc": "REAL control: headless claude, fix-by-reading, self-assessed done (no external evaluator)",
+      "mock": false,
+      "cmd": [
+        "{python}",
+        "{bench_dir}/agents/real_agent.py",
+        "--workdir",
+        "{workdir}",
+        "--task-dir",
+        "{task_dir}",
+        "--seed",
+        "{seed}",
+        "--mode",
+        "naive"
+      ]
+    },
+    "A2-real-durable": {
+      "desc": "REAL treatment: headless claude driven by durable-loop v4.1 (init_loop scaffold + verify_done K=2 gate)",
+      "mock": false,
+      "cmd": [
+        "{python}",
+        "{bench_dir}/agents/real_agent.py",
+        "--workdir",
+        "{workdir}",
+        "--task-dir",
+        "{task_dir}",
+        "--seed",
+        "{seed}",
+        "--mode",
+        "durable"
+      ]
+    },
+    "A1-real-haiku": {
+      "desc": "REAL naive arm on weaker model (haiku) — proxies the z.ai/GLM deployment regime",
+      "mock": false,
+      "cmd": [
+        "{python}",
+        "{bench_dir}/agents/real_agent.py",
+        "--workdir",
+        "{workdir}",
+        "--task-dir",
+        "{task_dir}",
+        "--seed",
+        "{seed}",
+        "--mode",
+        "naive",
+        "--model",
+        "haiku"
+      ]
+    },
+    "A2-real-haiku": {
+      "desc": "REAL durable arm on weaker model (haiku) — proxies the z.ai/GLM deployment regime",
+      "mock": false,
+      "cmd": [
+        "{python}",
+        "{bench_dir}/agents/real_agent.py",
+        "--workdir",
+        "{workdir}",
+        "--task-dir",
+        "{task_dir}",
+        "--seed",
+        "{seed}",
+        "--mode",
+        "durable",
+        "--model",
+        "haiku"
+      ]
+    }
+  }
+}

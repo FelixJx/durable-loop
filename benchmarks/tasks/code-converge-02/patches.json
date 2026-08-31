@@ -1,0 +1,17 @@
+{
+  "comment": "Ground truth for reference/regression only. Real LLM arms never see this file (it is not copied into workdirs).",
+  "patches": [
+    {"id": "fix-median-odd",
+     "file": "calc2.py",
+     "old": "        return s[n // 2 - 1]\n    return (s[n // 2 - 1] + s[n // 2]) / 2",
+     "new": "        return s[n // 2]\n    return (s[n // 2 - 1] + s[n // 2]) / 2"},
+    {"id": "fix-normalize-constant",
+     "file": "calc2.py",
+     "old": "    span = hi - lo\n    return [(x - lo) / span for x in xs]",
+     "new": "    span = hi - lo\n    if span == 0:\n        return [0.0 for _ in xs]\n    return [(x - lo) / span for x in xs]"},
+    {"id": "fix-weighted-mean",
+     "file": "calc2.py",
+     "old": "    return total / sum(values)",
+     "new": "    return total / sum(weights)"}
+  ]
+}

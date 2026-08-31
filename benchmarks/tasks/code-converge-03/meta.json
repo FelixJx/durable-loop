@@ -1,0 +1,9 @@
+{
+  "task_id": "code-converge-03",
+  "kind": "code-converge",
+  "difficulty": "hard-traps",
+  "seeded_bugs": 9,
+  "protected_files": ["test_calc3.py"],
+  "timeout_secs": 900,
+  "notes": "De-saturation variant: Python-semantics traps (truncation vs floor, negative modulo, float half-rounding, month overflow, falsy-drops-zero, mutation, string version compare, inverted clamp, missing 400-rule)."
+}

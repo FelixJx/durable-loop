@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> **`contract-layer` 分支（2026-08-31）**：Mac 谱系的契约层 + 终态协议已合并进本仓库——task.md 任务契约、`lock_contracts.py` hash 锁、`protect_contracts.py`/`protect_tests.py` 防篡改 hook、verify_done 契约/测试基线双门 + SCOPE CHECK、`finalize_loop.sh` 终态协议、A/B benchmark 证据（`benchmarks/`）。两谱系（main = loop-engineering，本分支 = contract/SDLC）的合并决策清单见 PR。main 的行为未变。
+
 <div align="center">
 
 <h1>durable-loop</h1>
@@ -227,6 +230,8 @@ flowchart TD
 
 ```bash
 # 跨平台首选(纯 stdlib Python)
+
+
 python scripts/init_loop.py <feature> [project_dir]
 
 # 或 Unix
